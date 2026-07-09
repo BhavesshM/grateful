@@ -17,6 +17,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "lint": "eslint . --ext .ts,.tsx",
     "format": "prettier --write .",
+    "db:generate": "drizzle-kit generate",
     "postinstall": "electron-builder install-app-deps"
   },
   "dependencies": {

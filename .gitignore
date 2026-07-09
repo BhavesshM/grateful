@@ -5,3 +5,7 @@ dist/
 .DS_Store
 .vite/
 *.tsbuildinfo
+*.db
+*.db-journal
+*.db-wal
+*.db-shm

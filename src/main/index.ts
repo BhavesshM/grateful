@@ -1,5 +1,7 @@
 import { app, BrowserWindow, shell } from 'electron'
 import { join } from 'node:path'
+import { getDbPath, initDb } from './db/client'
+import { countPrompts, seedIfEmpty } from './db/seed'
 import { registerIpcHandlers } from './ipc'
 
 // sandbox: false is required because the electron-vite CJS preload uses `require`.
@@ -35,16 +37,14 @@ function createWindow(): void {
   }
 }
 
-// Native-module smoke check: proves better-sqlite3 rebuilt for this Electron ABI.
-// If this throws, Phase 2 would fail obscurely — surface it now.
-async function smokeCheckNativeModules(): Promise<void> {
-  if (app.isPackaged) return
-  const { default: Database } = await import('better-sqlite3')
-  new Database(':memory:').close()
-}
+void app.whenReady().then(() => {
+  initDb()
+  seedIfEmpty()
 
-void app.whenReady().then(async () => {
-  await smokeCheckNativeModules()
+  if (!app.isPackaged) {
+    console.log(`[db] ready at ${getDbPath()} — prompts=${countPrompts()}`)
+  }
+
   registerIpcHandlers()
   createWindow()
 
