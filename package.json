@@ -20,7 +20,10 @@
     "db:generate": "drizzle-kit generate",
     "test": "vitest run",
     "test:watch": "vitest",
-    "postinstall": "electron-builder install-app-deps"
+    "postinstall": "electron-builder install-app-deps",
+    "pack:mac": "npm run build && electron-builder --mac --publish never",
+    "pack:win": "npm run build && electron-builder --win --publish never",
+    "pack:all": "npm run build && electron-builder --mac --win --publish never"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.62.11",

@@ -1,15 +1,53 @@
 appId: com.grateful.app
 productName: Grateful
+copyright: MIT License
+
 directories:
   buildResources: build
+  output: dist
+
+# Only ship what the app actually loads at runtime.
 files:
   - out/**/*
   - package.json
+  - '!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}'
+  - '!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}'
+  - '!**/node_modules/*.d.ts'
+  - '!**/node_modules/.bin'
+
+asar: true
+# better-sqlite3 is a native module; unpacking it from the asar archive avoids
+# the "cannot find module" runtime error electron-builder warns about.
+asarUnpack:
+  - 'node_modules/better-sqlite3/**/*'
+
 mac:
-  target: dmg
+  target:
+    - target: dmg
+      arch:
+        - x64
+        - arm64
   category: public.app-category.lifestyle
+  # No custom icon yet (Phase 10 follow-up); electron-builder falls back to
+  # the default Electron icon. Drop build/icon.icns to override.
+  #
+  # No code signing configured — DMGs will show the Gatekeeper warning on
+  # first open. Users right-click → Open once to accept. Signing/notarization
+  # requires an Apple Developer account and is a Phase 10+ concern.
+  identity: null
+
+dmg:
+  artifactName: Grateful-${version}-mac-${arch}.dmg
+
 win:
-  target: nsis
-linux:
-  target: AppImage
-  category: Utility
+  target:
+    - target: nsis
+      arch:
+        - x64
+  # No custom icon yet; drop build/icon.ico to override.
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  artifactName: Grateful-${version}-win-${arch}-setup.exe

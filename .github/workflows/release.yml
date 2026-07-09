@@ -1,0 +1,84 @@
+name: Release
+
+# Triggers:
+#  - push a tag matching v* (e.g. v0.1.0) → build installers on Mac + Windows,
+#    attach them to a GitHub Release.
+#  - manual dispatch → build without publishing, so you can smoke-test the
+#    workflow itself before cutting a real tag.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            pack: pack:mac
+            artifact: mac
+          - os: windows-latest
+            pack: pack:win
+            artifact: win
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify (typecheck + lint + tests)
+        run: |
+          npm run typecheck
+          npm run lint
+          npm test
+
+      - name: Build installer
+        run: npm run ${{ matrix.pack }}
+        env:
+          # electron-builder uses this to attach artifacts if publish is on;
+          # we build with --publish never in the scripts, and let the release
+          # step below handle upload, so this is only for GH context.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: grateful-${{ matrix.artifact }}
+          path: |
+            dist/*.dmg
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest*.yml
+          if-no-files-found: error
+
+  release:
+    # Only publish a GitHub Release when the build was triggered by a tag push.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/**/*
+          generate_release_notes: true
+          draft: true
