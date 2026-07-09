@@ -1,0 +1,104 @@
+# Grateful
+
+A calm, beautiful, local-first gratitude journaling desktop app.
+
+Three quiet lines a day. Your data stays on your machine.
+
+## Why
+
+Most journaling apps want a subscription, a cloud sync, and your attention. Grateful wants three lines. Everything lives in a single SQLite file on your computer — no accounts, no telemetry, no cloud, no lock-in.
+
+## Features
+
+- **Three-line gratitude** — the default writing surface, numbered and serif, deliberately small
+- **Freeform mode** — switch to a plain textarea when three lines aren't the right shape
+- **Autosave** — 600ms after you stop typing; no save button
+- **Streaks with grace** — one missed day per streak is forgiven (toggleable)
+- **Timeline + search** — reverse-chronological entries with debounced full-text search
+- **Consistency calendar** — three-month heatmap of days you showed up
+- **Gentle reminders** — one native notification per day at your chosen time, only if today isn't already done
+- **Export** — Markdown or plain text, always yours
+- **Dark & light themes** — dark is default; both hand-tuned for contrast
+- **Local-first** — everything in `~/Library/Application Support/Grateful/journal.db` (or the platform equivalent)
+
+## Download
+
+Grab an installer from the [Releases page](../../releases):
+
+- **macOS**: `Grateful-<version>-mac-arm64.dmg` (Apple Silicon) or `-mac-x64.dmg` (Intel)
+- **Windows**: `Grateful-<version>-win-x64-setup.exe`
+
+The app isn't code-signed yet. On first open:
+
+- **macOS**: right-click → Open, then confirm the Gatekeeper warning once
+- **Windows**: SmartScreen → "More info" → "Run anyway"
+
+## Run from source
+
+Requires Node 20+.
+
+```bash
+npm install
+npm run dev
+```
+
+That's it. No env vars, no external services, no accounts.
+
+## Build installers locally
+
+```bash
+npm run pack:mac   # → dist/Grateful-<version>-mac-{x64,arm64}.dmg
+npm run pack:win   # only works on a Windows machine
+```
+
+## Project structure
+
+```
+src/
+  main/                Node/Electron main process — the ONLY code that
+                       touches SQLite or the filesystem
+    db/                Drizzle schema, migrations, seed
+    services/          entries, streaks, prompts, settings, export, reminder
+    ipc.ts             registers ipcMain.handle for every ApiContract method
+    index.ts           BrowserWindow + app lifecycle
+  preload/             contextBridge — exposes typed window.api
+  renderer/            React app (never imports Node, never runs SQL)
+    src/features/      today, timeline, calendar, settings
+    src/shell/         Rail, RouteSwitch, layout
+    src/ui/            Button, Chip primitives
+  shared/types.ts      The IPC contract — one source of truth for main,
+                       preload, and renderer
+```
+
+## The architecture in one paragraph
+
+The renderer is a normal React app. It never imports Node modules and never touches the database. Everything goes through `window.api.*`, a `contextBridge`-exposed object built from `src/shared/types.ts::ApiContract`. The main process registers one `ipcMain.handle` per method in that contract; TypeScript enforces that the three layers (contract, main handlers, preload proxy) stay in lockstep — add a method to the contract and it fails to compile until all three are updated. Data lives in a single SQLite file (via `better-sqlite3` + Drizzle) in the OS's per-user app-data directory.
+
+## Streak algorithm
+
+Streaks are **computed on read**, never stored. `src/main/services/streaks.ts::computeStreak` walks backward from today (or yesterday if today isn't yet done — the day isn't over) and counts consecutive completed days. When grace mode is on, one missed day per run is forgiven; a second consecutive miss ends the run. Longest streak walks ascending with the same rule. Fully unit-tested in `streaks.test.ts` — 17 tests covering empty history, gaps, grace used/unused, month boundaries, and order-independence.
+
+## Scripts
+
+```
+npm run dev          Development mode
+npm run build        Typecheck + production build (to out/)
+npm run typecheck    tsc --noEmit for both main and renderer
+npm run lint         ESLint
+npm run test         Vitest — services + streak algorithm
+npm run pack:mac     Build Mac installers into dist/
+npm run pack:win     Build Windows installer (Windows only)
+```
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md). Good first issues include:
+
+- New gratitude prompts (`src/main/db/seed-data.ts`)
+- Additional themes / accent color options
+- Keyboard shortcuts
+- App icon design (currently the default Electron icon)
+
+## License
+
+[MIT](./LICENSE)
