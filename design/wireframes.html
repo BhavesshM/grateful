@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gratitude Journal — Wireframes</title>
+<style>
+  :root {
+    --bg: #16151a;
+    --panel: #1d1c22;
+    --panel-2: #26242c;
+    --rail: #131217;
+    --text: #ece8e1;
+    --text-dim: #a29c92;
+    --text-faint: #6d675f;
+    --accent: #e8a87c;
+    --accent-soft: rgba(232,168,124,0.14);
+    --line: #2e2c34;
+    --serif: 'Georgia', 'Iowan Old Style', 'Times New Roman', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  [data-theme="light"] {
+    --bg: #f4efe6;
+    --panel: #fbf8f2;
+    --panel-2: #f0ebe0;
+    --rail: #ece5d7;
+    --text: #2c2822;
+    --text-dim: #6f685d;
+    --text-faint: #a89f90;
+    --accent: #c8794a;
+    --accent-soft: rgba(200,121,74,0.12);
+    --line: #e2dácf;
+    --line: #e2dbcf;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    transition: background .4s ease, color .4s ease;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 232px 1fr;
+    height: 100vh;
+  }
+
+  /* ---------- LEFT RAIL ---------- */
+  .rail {
+    background: var(--rail);
+    border-right: 1px solid var(--line);
+    padding: 22px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 4px 10px 20px;
+  }
+  .brand .dot {
+    width: 22px; height: 22px; border-radius: 7px;
+    background: linear-gradient(135deg, var(--accent), #d98b6a);
+    display:flex;align-items:center;justify-content:center;font-size:13px;
+  }
+  .brand h1 { font-size: 14.5px; font-weight: 600; letter-spacing: .2px; }
+  .navitem {
+    display: flex; align-items: center; gap: 11px;
+    padding: 9px 11px; border-radius: 9px;
+    color: var(--text-dim); font-size: 13.5px; font-weight: 500;
+    cursor: pointer; transition: all .18s ease; user-select: none;
+  }
+  .navitem:hover { background: var(--panel-2); color: var(--text); }
+  .navitem.active { background: var(--accent-soft); color: var(--accent); }
+  .navitem .ic { width: 17px; text-align: center; opacity: .9; }
+  .rail .spacer { flex: 1; }
+  .streak-card {
+    background: var(--panel-2); border-radius: 12px; padding: 13px;
+    text-align: center; margin-bottom: 8px;
+  }
+  .streak-card .num { font-size: 26px; font-weight: 700; color: var(--accent); font-family: var(--serif); }
+  .streak-card .lbl { font-size: 11px; color: var(--text-dim); margin-top: 2px; letter-spacing:.3px; }
+  .theme-toggle {
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    padding: 8px; border-radius: 9px; cursor: pointer;
+    color: var(--text-faint); font-size: 12px; border:1px solid var(--line);
+  }
+  .theme-toggle:hover { color: var(--text); }
+
+  /* ---------- MAIN ---------- */
+  .main { overflow-y: auto; position: relative; }
+  .screen { display: none; min-height: 100vh; animation: fade .35s ease; }
+  .screen.show { display: block; }
+  @keyframes fade { from { opacity:0; transform: translateY(6px);} to {opacity:1; transform:none;} }
+
+  .canvas { max-width: 640px; margin: 0 auto; padding: 64px 40px 80px; }
+  .eyebrow { font-size: 12px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-faint); font-weight: 600; }
+  .datehead { font-family: var(--serif); font-size: 30px; font-weight: 500; margin-top: 8px; }
+
+  .prompt {
+    margin: 26px 0 8px; padding: 15px 18px; border-left: 3px solid var(--accent);
+    background: var(--accent-soft); border-radius: 4px 12px 12px 4px;
+    display:flex; justify-content:space-between; align-items:center; gap:12px;
+  }
+  .prompt p { font-family: var(--serif); font-style: italic; font-size: 15.5px; color: var(--text); }
+  .prompt .x { color: var(--text-faint); cursor:pointer; font-size:16px; }
+
+  .mood-row { margin: 30px 0 6px; }
+  .mood-row .q { font-size: 13px; color: var(--text-dim); margin-bottom: 10px; }
+  .moods { display:flex; gap: 10px; }
+  .mood {
+    display:flex;flex-direction:column;align-items:center;gap:5px;
+    padding: 9px 14px; border-radius: 12px; cursor:pointer;
+    border:1px solid var(--line); background: var(--panel);
+    font-size: 11.5px; color: var(--text-dim); transition: all .18s ease;
+  }
+  .mood .em { font-size: 20px; }
+  .mood:hover { border-color: var(--accent); }
+  .mood.sel { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+  .entry-label { font-size:13px; color: var(--text-dim); margin: 34px 0 12px; }
+  .gline {
+    display:flex; align-items:baseline; gap:14px; padding: 13px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .gnum { font-family: var(--serif); font-size: 15px; color: var(--accent); width: 18px; opacity:.8; }
+  .gtext {
+    flex:1; font-family: var(--serif); font-size: 18px; line-height: 1.5;
+    background: transparent; border: none; color: var(--text); outline: none;
+  }
+  .gtext::placeholder { color: var(--text-faint); font-style: italic; }
+
+  .savebar {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top: 34px;
+  }
+  .autosave { font-size: 12px; color: var(--text-faint); display:flex;align-items:center;gap:7px;}
+  .autosave .d { width:7px;height:7px;border-radius:50%;background:#7bbf8a; }
+  .btn {
+    background: var(--accent); color: #1a1206; border:none; padding: 11px 22px;
+    border-radius: 10px; font-weight: 600; font-size: 13.5px; cursor:pointer;
+    transition: transform .12s ease, filter .18s ease;
+  }
+  .btn:hover { filter: brightness(1.06); }
+  .btn:active { transform: scale(.97); }
+  .freeform-toggle { font-size:12.5px; color: var(--accent); cursor:pointer; margin-top:18px; display:inline-block; }
+
+  /* ---------- TIMELINE ---------- */
+  .canvas-wide { max-width: 760px; margin: 0 auto; padding: 56px 40px 80px; }
+  .pagehead { font-family: var(--serif); font-size: 26px; margin-bottom: 4px; }
+  .pagesub { color: var(--text-dim); font-size: 13.5px; margin-bottom: 30px; }
+  .searchbox {
+    width:100%; padding: 12px 16px; border-radius: 11px; border:1px solid var(--line);
+    background: var(--panel); color: var(--text); font-size: 13.5px; margin-bottom: 26px;
+  }
+  .searchbox::placeholder{ color: var(--text-faint);}
+  .tl-card {
+    background: var(--panel); border:1px solid var(--line); border-radius: 14px;
+    padding: 18px 20px; margin-bottom: 14px; cursor:pointer; transition: all .18s ease;
+  }
+  .tl-card:hover { border-color: var(--accent); transform: translateX(3px); }
+  .tl-top { display:flex; align-items:center; gap:12px; margin-bottom: 9px; }
+  .tl-date { font-size: 12.5px; color: var(--text-dim); font-weight:600; letter-spacing:.3px;}
+  .tl-mood { font-size:15px; }
+  .tl-body { font-family: var(--serif); font-size: 15.5px; line-height:1.55; color: var(--text); }
+  .tl-preview { color: var(--text-dim); }
+
+  /* ---------- CALENDAR ---------- */
+  .heat-wrap { background: var(--panel); border:1px solid var(--line); border-radius:16px; padding: 26px; }
+  .months { display:flex; gap: 30px; flex-wrap: wrap; }
+  .month h4 { font-size: 12px; color: var(--text-dim); margin-bottom: 10px; font-weight:600; letter-spacing:.4px;}
+  .grid { display:grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .cell { width: 15px; height:15px; border-radius:4px; background: var(--panel-2); }
+  .cell.l1 { background: rgba(232,168,124,.35);}
+  .cell.l2 { background: rgba(232,168,124,.6);}
+  .cell.l3 { background: var(--accent);}
+  .legend { display:flex; align-items:center; gap:8px; margin-top: 24px; font-size:11.5px; color:var(--text-faint);}
+  .legend .cell{width:12px;height:12px;}
+  .stats { display:flex; gap: 16px; margin-top: 28px; }
+  .stat { flex:1; background: var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; text-align:center;}
+  .stat .v { font-size:24px; font-weight:700; font-family:var(--serif); color:var(--accent);}
+  .stat .k { font-size:11.5px; color:var(--text-dim); margin-top:3px;}
+
+  /* ---------- SETTINGS ---------- */
+  .set-group { background: var(--panel); border:1px solid var(--line); border-radius:14px; margin-bottom:16px; overflow:hidden;}
+  .set-row { display:flex; justify-content:space-between; align-items:center; padding: 16px 20px; border-bottom:1px solid var(--line);}
+  .set-row:last-child{border-bottom:none;}
+  .set-row .t { font-size:14px; }
+  .set-row .d { font-size:12px; color: var(--text-dim); margin-top:2px;}
+  .switch { width:42px;height:24px;border-radius:14px;background:var(--accent);position:relative;cursor:pointer;}
+  .switch.off{background:var(--panel-2);}
+  .switch::after{content:'';position:absolute;top:3px;left:21px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s;}
+  .switch.off::after{left:3px;}
+  .pill { padding:6px 13px;border-radius:20px;border:1px solid var(--line);font-size:12.5px;color:var(--text-dim);}
+
+  /* toast */
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--accent); color:#1a1206; padding: 12px 22px; border-radius: 30px;
+    font-weight:600; font-size:13.5px; box-shadow: 0 8px 30px rgba(0,0,0,.35);
+    opacity:0; transition: all .4s cubic-bezier(.2,.8,.3,1); z-index:50;
+    display:flex;align-items:center;gap:9px;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity:1; }
+</style>
+</head>
+<body data-theme="dark">
+<div class="app">
+  <!-- LEFT RAIL -->
+  <aside class="rail">
+    <div class="brand"><span class="dot">✦</span><h1>Grateful</h1></div>
+    <div class="navitem active" data-go="today"><span class="ic">✎</span> Today</div>
+    <div class="navitem" data-go="timeline"><span class="ic">☰</span> Timeline</div>
+    <div class="navitem" data-go="calendar"><span class="ic">▦</span> Calendar</div>
+    <div class="navitem" data-go="settings"><span class="ic">⚙</span> Settings</div>
+    <div class="spacer"></div>
+    <div class="streak-card">
+      <div class="num" id="streakNum">12</div>
+      <div class="lbl">DAY STREAK · 🔥</div>
+    </div>
+    <div class="theme-toggle" id="themeBtn">◑ Toggle theme</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <!-- TODAY -->
+    <section class="screen show" id="today">
+      <div class="canvas">
+        <div class="eyebrow">Monday</div>
+        <div class="datehead">July 6, 2026</div>
+
+        <div class="prompt">
+          <p>“Who or what made your day a little easier today?”</p>
+          <span class="x" title="dismiss">✕</span>
+        </div>
+
+        <div class="mood-row">
+          <div class="q">How are you feeling right now?</div>
+          <div class="moods">
+            <div class="mood"><span class="em">😌</span>Calm</div>
+            <div class="mood sel"><span class="em">🙏</span>Grateful</div>
+            <div class="mood"><span class="em">😊</span>Happy</div>
+            <div class="mood"><span class="em">😴</span>Tired</div>
+            <div class="mood"><span class="em">😟</span>Anxious</div>
+          </div>
+        </div>
+
+        <div class="entry-label">Three things I'm grateful for today</div>
+        <div class="gline"><span class="gnum">1</span><input class="gtext" placeholder="A warm coffee and a quiet morning…"></div>
+        <div class="gline"><span class="gnum">2</span><input class="gtext" placeholder="Something small that made you smile…"></div>
+        <div class="gline"><span class="gnum">3</span><input class="gtext" placeholder="Someone you appreciated today…"></div>
+
+        <span class="freeform-toggle">＋ Switch to freeform writing</span>
+
+        <div class="savebar">
+          <div class="autosave"><span class="d"></span> Saved automatically</div>
+          <button class="btn" id="doneBtn">Complete today ✓</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIMELINE -->
+    <section class="screen" id="timeline">
+      <div class="canvas-wide">
+        <div class="pagehead">Your journal</div>
+        <div class="pagesub">Every day you showed up. Scroll back and relive the good ones.</div>
+        <input class="searchbox" placeholder="🔍  Search your entries…">
+        <div class="tl-card">
+          <div class="tl-top"><span class="tl-date">SUN · JUL 5</span><span class="tl-mood">😊</span></div>
+          <div class="tl-body">Grateful for a long walk by the river, finishing the book I started, and a call with an old friend…</div>
+        </div>
+        <div class="tl-card">
+          <div class="tl-top"><span class="tl-date">SAT · JUL 4</span><span class="tl-mood">😌</span></div>
+          <div class="tl-body tl-preview">Slow morning, pancakes, and no plans. Grateful for rest and the smell of rain…</div>
+        </div>
+        <div class="tl-card">
+          <div class="tl-top"><span class="tl-date">FRI · JUL 3</span><span class="tl-mood">🙏</span></div>
+          <div class="tl-body tl-preview">A tough day at work turned around by a kind message. Grateful for people who notice…</div>
+        </div>
+        <div class="tl-card">
+          <div class="tl-top"><span class="tl-date">THU · JUL 2</span><span class="tl-mood">😊</span></div>
+          <div class="tl-body tl-preview">Finished a big deadline. Grateful for focus, for tea, and for a clear evening sky…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALENDAR -->
+    <section class="screen" id="calendar">
+      <div class="canvas-wide">
+        <div class="pagehead">Consistency</div>
+        <div class="pagesub">Every filled square is a day you chose to notice something good.</div>
+        <div class="heat-wrap">
+          <div class="months" id="months"></div>
+          <div class="legend">Less <span class="cell"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span> More</div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="v">12</div><div class="k">Current streak</div></div>
+          <div class="stat"><div class="v">41</div><div class="k">Longest streak</div></div>
+          <div class="stat"><div class="v">87</div><div class="k">Total entries</div></div>
+          <div class="stat"><div class="v">🙏</div><div class="k">Top mood</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="screen" id="settings">
+      <div class="canvas-wide">
+        <div class="pagehead">Settings</div>
+        <div class="pagesub">Small, calm choices. Nothing shouts here.</div>
+        <div class="set-group">
+          <div class="set-row">
+            <div><div class="t">Daily reminder</div><div class="d">A gentle, guilt-free nudge to journal</div></div>
+            <div class="switch" data-toggle></div>
+          </div>
+          <div class="set-row">
+            <div><div class="t">Reminder time</div><div class="d">When your quiet minute happens</div></div>
+            <span class="pill">9:00 PM ▾</span>
+          </div>
+          <div class="set-row">
+            <div><div class="t">Grace day</div><div class="d">One miss won't reset your streak</div></div>
+            <div class="switch" data-toggle></div>
+          </div>
+        </div>
+        <div class="set-group">
+          <div class="set-row">
+            <div><div class="t">Default format</div><div class="d">Three-line gratitude or freeform</div></div>
+            <span class="pill">Three lines ▾</span>
+          </div>
+          <div class="set-row">
+            <div><div class="t">Appearance</div><div class="d">Light or dark writing space</div></div>
+            <span class="pill">Dark ▾</span>
+          </div>
+        </div>
+        <div class="set-group">
+          <div class="set-row">
+            <div><div class="t">Export your words</div><div class="d">Markdown, plain text, or PDF — always yours</div></div>
+            <span class="pill">Export ↓</span>
+          </div>
+          <div class="set-row">
+            <div><div class="t">Storage</div><div class="d">Everything stays local on this device</div></div>
+            <span class="pill">Local only</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast">🔥 Streak +1 — 13 days! Nice.</div>
+
+<script>
+  // nav
+  document.querySelectorAll('.navitem').forEach(n => n.onclick = () => {
+    document.querySelectorAll('.navitem').forEach(x=>x.classList.remove('active'));
+    n.classList.add('active');
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));
+    document.getElementById(n.dataset.go).classList.add('show');
+    document.querySelector('.main').scrollTop = 0;
+  });
+  // theme
+  document.getElementById('themeBtn').onclick = () => {
+    const b=document.body; b.dataset.theme = b.dataset.theme==='dark'?'light':'dark';
+  };
+  // mood select
+  document.querySelectorAll('.mood').forEach(m => m.onclick=()=>{
+    document.querySelectorAll('.mood').forEach(x=>x.classList.remove('sel'));
+    m.classList.add('sel');
+  });
+  // dismiss prompt
+  document.querySelector('.prompt .x').onclick = e => e.target.closest('.prompt').style.display='none';
+  // toggles
+  document.querySelectorAll('[data-toggle]').forEach(s=>s.onclick=()=>s.classList.toggle('off'));
+  // done -> toast + streak bump
+  document.getElementById('doneBtn').onclick = () => {
+    const t=document.getElementById('toast'); t.classList.add('show');
+    document.getElementById('streakNum').textContent='13';
+    setTimeout(()=>t.classList.remove('show'), 2600);
+  };
+  // build heatmap
+  const months=['April','May','June'], mc=document.getElementById('months');
+  months.forEach(mn=>{
+    const wrap=document.createElement('div'); wrap.className='month';
+    wrap.innerHTML='<h4>'+mn+'</h4>';
+    const g=document.createElement('div'); g.className='grid';
+    for(let i=0;i<35;i++){
+      const c=document.createElement('div'); c.className='cell';
+      const r=Math.random(); if(r>.85)c.classList.add('l3');else if(r>.6)c.classList.add('l2');else if(r>.35)c.classList.add('l1');
+      g.appendChild(c);
+    }
+    wrap.appendChild(g); mc.appendChild(wrap);
+  });
+</script>
+</body>
+</html>

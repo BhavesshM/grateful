@@ -1,0 +1,43 @@
+/* Design tokens — from design/03-Design-Spec.md §2. Verbatim values.
+ * Dark theme is default (see design spec §1). Toggle by setting
+ * <html data-theme="light">.
+ */
+
+:root {
+  --bg: #16151a;
+  --panel: #1d1c22;
+  --panel-2: #26242c;
+  --rail: #131217;
+  --text: #ece8e1;
+  --text-dim: #a29c92;
+  --text-faint: #6d675f;
+  --accent: #e8a87c;
+  --accent-soft: rgba(232, 168, 124, 0.14);
+  --line: #2e2c34;
+  --success: #7bbf8a;
+  --on-accent: #1a1206;
+}
+
+[data-theme='light'] {
+  --bg: #f4efe6;
+  --panel: #fbf8f2;
+  --panel-2: #f0ebe0;
+  --rail: #ece5d7;
+  --text: #2c2822;
+  --text-dim: #6f685d;
+  --text-faint: #a89f90;
+  --accent: #c8794a;
+  --accent-soft: rgba(200, 121, 74, 0.12);
+  --line: #e2dbcf;
+  --success: #7bbf8a;
+  --on-accent: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

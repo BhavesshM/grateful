@@ -1,0 +1,15 @@
+appId: com.grateful.app
+productName: Grateful
+directories:
+  buildResources: build
+files:
+  - out/**/*
+  - package.json
+mac:
+  target: dmg
+  category: public.app-category.lifestyle
+win:
+  target: nsis
+linux:
+  target: AppImage
+  category: Utility
