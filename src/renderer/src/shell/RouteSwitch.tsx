@@ -1,4 +1,4 @@
-import { PlaceholderScreen as CalendarPlaceholder } from '../features/calendar/PlaceholderScreen'
+import { CalendarScreen } from '../features/calendar/CalendarScreen'
 import { PlaceholderScreen as SettingsPlaceholder } from '../features/settings/PlaceholderScreen'
 import { TimelineScreen } from '../features/timeline/TimelineScreen'
 import { TodayScreen } from '../features/today/TodayScreen'
@@ -12,7 +12,7 @@ export function RouteSwitch() {
     case 'timeline':
       return <TimelineScreen />
     case 'calendar':
-      return <CalendarPlaceholder title="Consistency" phase="Phase 6" />
+      return <CalendarScreen />
     case 'settings':
       return <SettingsPlaceholder title="Settings" phase="Phase 7" />
   }

@@ -78,6 +78,8 @@ function TodayEditor({ entry }: { entry: Entry }) {
       queryClient.setQueryData(['today'], result.entry)
       queryClient.setQueryData(['streak'], result.streak)
       void queryClient.invalidateQueries({ queryKey: ['stats'] })
+      void queryClient.invalidateQueries({ queryKey: ['heatmap'] })
+      void queryClient.invalidateQueries({ queryKey: ['entries'] })
       setToast(`🔥 Streak +1 — ${result.streak.current} days! Nice.`)
     },
   })
