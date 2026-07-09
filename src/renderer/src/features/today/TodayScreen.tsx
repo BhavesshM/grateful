@@ -72,6 +72,8 @@ function TodayEditor({ entry }: { entry: Entry }) {
   }, [entry.entryDate])
 
   const [toast, setToast] = useState<string | null>(null)
+  const alreadyCompleted = entry.completedAt !== null
+
   const complete = useMutation({
     mutationFn: () => api.completeEntry(entry.id),
     onSuccess: (result: CompleteEntryResult) => {
@@ -83,6 +85,19 @@ function TodayEditor({ entry }: { entry: Entry }) {
       setToast(`🔥 Streak +1 — ${result.streak.current} days! Nice.`)
     },
   })
+
+  // Cmd/Ctrl+Enter completes the day.
+  useEffect(() => {
+    if (alreadyCompleted) return
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault()
+        complete.mutate()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [alreadyCompleted, complete])
 
   return (
     <>

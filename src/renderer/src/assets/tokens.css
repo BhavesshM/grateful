@@ -24,12 +24,12 @@
   --panel-2: #f0ebe0;
   --rail: #ece5d7;
   --text: #2c2822;
-  --text-dim: #6f685d;
-  --text-faint: #a89f90;
-  --accent: #c8794a;
-  --accent-soft: rgba(200, 121, 74, 0.12);
-  --line: #e2dbcf;
-  --success: #7bbf8a;
+  --text-dim: #5b544a;
+  --text-faint: #857d70;
+  --accent: #b25f30;
+  --accent-soft: rgba(178, 95, 48, 0.14);
+  --line: #d8cfbd;
+  --success: #5aa06a;
   --on-accent: #ffffff;
 }
 

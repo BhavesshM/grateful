@@ -41,11 +41,15 @@ export function CalendarScreen() {
     return s
   }, [heatmap.data])
 
+  const isEmpty = stats.data?.totalEntries === 0
+
   return (
     <div className="max-w-[760px] mx-auto px-10 pt-14 pb-20">
       <div className="font-serif text-[26px] mb-1">Consistency</div>
       <div className="text-text-dim text-[13.5px] mb-[30px]">
-        Every filled square is a day you chose to notice something good.
+        {isEmpty
+          ? 'Complete your first entry to see it fill in here.'
+          : 'Every filled square is a day you chose to notice something good.'}
       </div>
 
       <div className="bg-panel border border-line rounded-[16px] p-[26px]">

@@ -40,6 +40,15 @@ function createWindow(): void {
 
 app.setName('Grateful')
 
+if (process.platform === 'darwin') {
+  app.setAboutPanelOptions({
+    applicationName: 'Grateful',
+    applicationVersion: app.getVersion(),
+    copyright: 'MIT License',
+    website: 'https://github.com/',
+  })
+}
+
 void app.whenReady().then(() => {
   initDb()
   seedIfEmpty()

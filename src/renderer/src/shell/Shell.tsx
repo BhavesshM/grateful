@@ -13,11 +13,17 @@ export function Shell() {
     if (settings.data) setTheme(settings.data.theme)
   }, [settings.data, setTheme])
 
+  const route = useUi((s) => s.route)
+
   return (
     <div className="grid grid-cols-[232px_1fr] h-screen">
       <Rail />
       <main className="overflow-y-auto relative">
-        <RouteSwitch />
+        {/* key by route so React remounts the subtree — cheap way to re-trigger
+         * the fade animation on every route change without extra state. */}
+        <div key={route} className="screen-fade">
+          <RouteSwitch />
+        </div>
       </main>
     </div>
   )

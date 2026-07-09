@@ -1,13 +1,20 @@
+import { useQuery } from '@tanstack/react-query'
 import { X } from 'lucide-react'
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { api } from '../../lib/api'
+
+const ONBOARDING_COPY =
+  'Welcome. Start small — three quiet things you noticed today. No pressure, no streak yet.'
 
 export function DailyPromptBanner() {
   const [dismissed, setDismissed] = useState(false)
   const prompt = useQuery({ queryKey: ['dailyPrompt'], queryFn: () => api.getDailyPrompt() })
+  const stats = useQuery({ queryKey: ['stats'], queryFn: () => api.getStats() })
 
-  if (dismissed || !prompt.data) return null
+  if (dismissed) return null
+  const isFirstRun = stats.data?.totalEntries === 0
+  const text = isFirstRun ? ONBOARDING_COPY : prompt.data?.text
+  if (!text) return null
 
   return (
     <div
@@ -18,7 +25,7 @@ export function DailyPromptBanner() {
         'flex items-center justify-between gap-3',
       ].join(' ')}
     >
-      <p className="font-serif italic text-[15.5px] text-text">“{prompt.data.text}”</p>
+      <p className="font-serif italic text-[15.5px] text-text">“{text}”</p>
       <button
         type="button"
         onClick={() => setDismissed(true)}
