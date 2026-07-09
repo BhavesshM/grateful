@@ -11,6 +11,7 @@ import {
 } from './services/entries'
 import { exportJournal } from './services/export'
 import { getDailyPrompt } from './services/prompts'
+import { rearm } from './services/reminder'
 import { getSettings, updateSettings } from './services/settings'
 import { getHeatmap, getStats, getStreak } from './services/streaks'
 
@@ -28,7 +29,14 @@ const handlers: ApiContract = {
   getStats: () => getStats(),
   getDailyPrompt: () => getDailyPrompt(),
   getSettings: () => getSettings(),
-  updateSettings: (input) => updateSettings(input),
+  updateSettings: async (input) => {
+    const result = await updateSettings(input)
+    // Re-arm if any reminder-relevant setting changed.
+    if (input.reminderEnabled !== undefined || input.reminderTime !== undefined) {
+      void rearm()
+    }
+    return result
+  },
   exportJournal: (format) => exportJournal(format),
 }
 

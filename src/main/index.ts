@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { getDbPath, initDb } from './db/client'
 import { countPrompts, seedIfEmpty } from './db/seed'
 import { registerIpcHandlers } from './ipc'
+import { initReminders } from './services/reminder'
 
 // sandbox: false is required because the electron-vite CJS preload uses `require`.
 // contextIsolation: true + nodeIntegration: false still fully isolate the renderer.
@@ -37,6 +38,8 @@ function createWindow(): void {
   }
 }
 
+app.setName('Grateful')
+
 void app.whenReady().then(() => {
   initDb()
   seedIfEmpty()
@@ -46,6 +49,7 @@ void app.whenReady().then(() => {
   }
 
   registerIpcHandlers()
+  void initReminders()
   createWindow()
 
   app.on('activate', () => {
