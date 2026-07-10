@@ -39,10 +39,36 @@ Grab an installer from the [Releases page](../../releases):
 - **macOS**: `Grateful-<version>-mac-arm64.dmg` (Apple Silicon) or `-mac-x64.dmg` (Intel)
 - **Windows**: `Grateful-<version>-win-x64-setup.exe`
 
-The app isn't code-signed yet. On first open:
+### First-run: the app isn't code-signed yet
 
-- **macOS**: right-click → Open, then confirm the Gatekeeper warning once
-- **Windows**: SmartScreen → "More info" → "Run anyway"
+Grateful is free, MIT-licensed, and shipped by one person. Apple's developer program costs \$99/year — until Grateful earns that, macOS and Windows will each show a scary-sounding warning on first launch. The app is fine; both OSes are just being cautious about anything downloaded from the internet without a paid certificate. One-time setup:
+
+#### macOS
+
+Recent macOS versions (Sonoma+) refuse to open unsigned apps with the classic "damaged and can't be opened — move to Trash" dialog. That is a lie — the app is not damaged. Fix it once from Terminal:
+
+```bash
+# After downloading, before double-clicking the DMG:
+xattr -cr ~/Downloads/Grateful-*.dmg
+
+# Open the DMG, drag Grateful to /Applications, then:
+xattr -cr /Applications/Grateful.app
+open /Applications/Grateful.app
+```
+
+`xattr -cr` strips the "quarantine" flag macOS attaches to anything from a browser. This is the standard workaround for unsigned open-source Mac apps (Homebrew Cask does the same for many). Once opened successfully, macOS remembers and you won't see the warning again.
+
+If you already saw "moved to Trash," restore it from Trash first (`Cmd+Delete` → "Put Back"), then run the commands above.
+
+#### Windows
+
+Double-click the installer. SmartScreen will show a blue "Windows protected your PC" dialog:
+
+1. Click **More info**.
+2. Click **Run anyway** at the bottom.
+3. Complete the installer normally.
+
+Same reason as macOS — no code-signing certificate. Once installed, no warnings after.
 
 ## Run from source
 
