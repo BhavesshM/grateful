@@ -17,7 +17,7 @@ export function GratitudeLines({ lines, onChange }: Props) {
       {lines.map((line, i) => (
         <div key={line.position} className="flex items-baseline gap-[14px] py-[13px] border-b border-line">
           <span className="font-serif text-[15px] text-accent w-[18px] opacity-80">
-            {line.position}
+            {line.position + 1}
           </span>
           <input
             type="text"

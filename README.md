@@ -4,6 +4,8 @@ A calm, beautiful, local-first gratitude journaling desktop app.
 
 Three quiet lines a day. Your data stays on your machine.
 
+![Today screen](docs/screenshots/today-dark.png)
+
 ## Why
 
 Most journaling apps want a subscription, a cloud sync, and your attention. Grateful wants three lines. Everything lives in a single SQLite file on your computer — no accounts, no telemetry, no cloud, no lock-in.
@@ -20,6 +22,15 @@ Most journaling apps want a subscription, a cloud sync, and your attention. Grat
 - **Export** — Markdown or plain text, always yours
 - **Dark & light themes** — dark is default; both hand-tuned for contrast
 - **Local-first** — everything in `~/Library/Application Support/Grateful/journal.db` (or the platform equivalent)
+
+## A look inside
+
+| | |
+|---|---|
+| ![Timeline](docs/screenshots/timeline-dark.png) | ![Calendar](docs/screenshots/calendar-dark.png) |
+| **Timeline** — every day you showed up, searchable. | **Consistency** — a heatmap of the days you noticed something. |
+| ![Settings](docs/screenshots/settings-dark.png) | ![Light theme](docs/screenshots/today-light.png) |
+| **Settings** — small, calm choices. Nothing shouts. | **Light theme** — hand-tuned warm cream, for daylight writing. |
 
 ## Download
 
