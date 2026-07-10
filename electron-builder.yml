@@ -21,6 +21,14 @@ asar: true
 asarUnpack:
   - 'node_modules/better-sqlite3/**/*'
 
+# Ship Drizzle migrations alongside the app so initDb() can read them at
+# runtime. src/main/db/client.ts::getMigrationsDir points at
+# `process.resourcesPath/migrations` when packaged.
+extraResources:
+  - from: src/main/db/migrations
+    to: migrations
+    filter: ['**/*']
+
 mac:
   target:
     - target: dmg

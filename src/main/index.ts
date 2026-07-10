@@ -1,4 +1,4 @@
-import { app, BrowserWindow, shell } from 'electron'
+import { app, BrowserWindow, dialog, shell } from 'electron'
 import { join } from 'node:path'
 import { getDbPath, initDb } from './db/client'
 import { countPrompts, seedIfEmpty } from './db/seed'
@@ -50,8 +50,18 @@ if (process.platform === 'darwin') {
 }
 
 void app.whenReady().then(() => {
-  initDb()
-  seedIfEmpty()
+  try {
+    initDb()
+    seedIfEmpty()
+  } catch (err) {
+    const message = err instanceof Error ? err.stack ?? err.message : String(err)
+    dialog.showErrorBox(
+      'Grateful failed to start',
+      `The local database could not be opened.\n\n${message}`,
+    )
+    app.quit()
+    return
+  }
 
   if (!app.isPackaged) {
     console.log(`[db] ready at ${getDbPath()} — prompts=${countPrompts()}`)
